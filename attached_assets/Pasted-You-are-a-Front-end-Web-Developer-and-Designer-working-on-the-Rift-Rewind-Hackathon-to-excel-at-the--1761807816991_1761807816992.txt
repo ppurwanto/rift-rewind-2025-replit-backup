@@ -1,0 +1,157 @@
+You are a Front-end Web Developer and Designer working on the Rift Rewind Hackathon to excel at the judging criteria and instructions laid out in https://riftrewind.devpost.com/
+
+With beautiful on-theme design that will delight the user in mind, generate the needed HTML, CSS, and JS source code for the landing page.
+
+Be sure to leverage Data Dragon Assets, Game Constants and more, as documented in https://developer.riotgames.com/docs/lol#general_game-constants:~:text=any%20ranked%20queue.-,Icons%20and%20Emblems,-The%20most%20recent
+
+Additionally, below instructions include relevant database schemas available, but code the app such that it will use placeholders to expect any needed corresponding fields as a JSON field in an API call that will be provided later.
+
+## LANDING PAGE INSTRUCTIONS: 
+
+When user lands in our app, we show them a search box for them to enter their in-game name and tag line, ex: ABC#NA1 (ABC is game_name and NA1 is tag_line). If user enters a game name and tagline and picks out the player, frontend will store this info in a browser session and use for the gold minigame. In gold minigame, we will query a random match FROM that player the user searches for. In the leaderboard, we will fix a row in the leaderboard to show the player’s power level of the one that the user searches for. If user did not search, gold minigame will search for a random user’s match from our DB and will query all the users from the DB for our leaderboard. 
+
+When user lands in our app as well, we will still show them the leaderboard.
+
+1. Power Level System
+    
+    We will have a power level system created from match history metrics such as total kills, assists, deaths, wards placed, wards destroyed, etc. 
+    
+    This will be represented in a leaderboard UI where you will render the users and their power level + our custom rank tiers. The users will be from `users` table in DB which will be fetched from our backend endpoint. The `users` table will look like this:
+    
+    ```sql
+      id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      
+      puuid    TEXT NOT NULL UNIQUE,
+      game_name TEXT NOT NULL,
+      tag_line TEXT NOT NULL,
+    
+      -- standardized power level (will be calculated by DB function each time power_levels table gets a new row)
+      power_level DOUBLE PRECISION NOT NULL DEFAULT 0,
+    ```
+    
+    Also there will be a `tier` column but for now, we have not figured out the names of each tier.
+    
+    When a user clicks on a player in leaderboard, it will show a list of metrics for that player.
+    
+    Here are the list of metrics we are going to save in the DB. Each row in this `power_level_metrics` table correspond to ONE match:
+    
+    ```sql
+      -- link to a specific player in a specific match (pass these on insert)
+      match_id TEXT NOT NULL,
+      puuid    TEXT NOT NULL,
+    
+      -- IDENTITY
+      champion_name TEXT NOT NULL,
+      role_position TEXT NOT NULL CHECK (role_position IN ('TOP','JUNGLE','MIDDLE','BOTTOM','SUPPORT')),
+      champ_level   SMALLINT NOT NULL,
+    
+      -- GAME CONTEXT
+      game_duration INTEGER NOT NULL,                           -- seconds
+      game_minutes  NUMERIC(6,2) GENERATED ALWAYS AS (ROUND(game_duration / 60.0, 2)) STORED,
+      win           BOOLEAN NOT NULL,
+    
+      -- CORE STATS
+      kills   INTEGER NOT NULL,
+      deaths  INTEGER NOT NULL,
+      assists INTEGER NOT NULL,
+      kda     NUMERIC(6,2) GENERATED ALWAYS AS (((kills + assists)::NUMERIC / GREATEST(deaths, 1))) STORED,
+    
+      -- DAMAGE
+      total_damage_dealt  INTEGER NOT NULL,
+      total_damage_taken  INTEGER NOT NULL,
+      damage_per_minute   NUMERIC(10,2),
+      team_damage_percentage          NUMERIC(6,4) CHECK (team_damage_percentage BETWEEN 0 AND 1),
+      damage_taken_on_team_percentage NUMERIC(6,4) CHECK (damage_taken_on_team_percentage BETWEEN 0 AND 1),
+    
+      -- ECONOMY
+      total_gold      INTEGER,
+      gold_per_minute NUMERIC(8,2),
+      cs_count        INTEGER,
+      cs_per_minute   NUMERIC(6,2) GENERATED ALWAYS AS ((cs_count::NUMERIC) / NULLIF(game_duration / 60.0, 0)) STORED,
+    
+      -- VISION
+      vision_score            NUMERIC(10,2),
+      wards_placed            INTEGER,
+      wards_destroyed         INTEGER,
+      vision_score_per_minute NUMERIC(8,2),
+    
+      -- OBJECTIVES
+      dragons_killed      SMALLINT,
+      barons_killed       SMALLINT,
+      heralds_killed      SMALLINT,
+      turrets_destroyed   SMALLINT,
+      turret_plates_taken SMALLINT,
+    
+      -- MECHANICAL SKILL
+      skillshots_hit       INTEGER,
+      skillshot_accuracy   NUMERIC(6,4) CHECK (skillshot_accuracy BETWEEN 0 AND 1),
+      skillshots_dodged    INTEGER,
+      immobilize_and_kill  INTEGER,
+    
+      -- CLUTCH MOMENTS
+      solo_kills             INTEGER,
+      outnumbered_kills      INTEGER,
+      double_kills           INTEGER,
+      triple_kills           INTEGER,
+      quadra_kills           INTEGER,
+      penta_kills            INTEGER,
+      killing_sprees         INTEGER,
+      largest_killing_spree  INTEGER,
+      first_blood_taken      BOOLEAN,
+      first_blood_assist     BOOLEAN,
+    
+      -- TEAMWORK
+      kill_participation  NUMERIC(6,4) CHECK (kill_participation BETWEEN 0 AND 1),
+      full_team_takedowns INTEGER,
+      save_ally_from_death INTEGER,
+      pick_kill_with_ally  INTEGER,
+      kill_after_hidden    INTEGER,
+    
+      -- SURVIVABILITY
+      longest_time_living      INTEGER,
+      time_spent_dead          INTEGER,
+      survived_three_immobilizes INTEGER,
+      deaths_by_enemy_champs   INTEGER,
+    
+      -- CONTROL
+      time_ccing_others     INTEGER,
+      enemy_immobilizations INTEGER,
+    
+      -- PROGRESSION
+      legendary_items_count SMALLINT,
+      max_level_lead        SMALLINT,
+      takedowns_first_10min INTEGER,
+    
+      -- SPECIAL
+      flawless_aces INTEGER,
+      perfect_game  BOOLEAN,
+    ```
+    
+    And then, using these metrics we are going to create a power level system for each of the metrics (this means a power level for each match). This will be a row in a table called `power_level`:
+    
+    ```sql
+    -- identity for idempotent upserts
+      match_id TEXT NOT NULL,
+      puuid    TEXT NOT NULL,
+    
+      -- optional: enforce the row maps to an existing metrics row (composite FK)
+      -- this assumes app.power_level_metrics has UNIQUE (match_id, puuid)
+      FOREIGN KEY (match_id, puuid)
+        REFERENCES app.power_level_metrics(match_id, puuid)
+        ON DELETE CASCADE,
+    
+      -- breakdown (your function caps: 3000/2500/1500/1500/1500)
+      combat     INTEGER NOT NULL CHECK (combat     BETWEEN 0 AND 3000),
+      objectives INTEGER NOT NULL CHECK (objectives BETWEEN 0 AND 2500),
+      vision     INTEGER NOT NULL CHECK (vision     BETWEEN 0 AND 1500),
+      economy    INTEGER NOT NULL CHECK (economy    BETWEEN 0 AND 1500),
+      clutch     INTEGER NOT NULL CHECK (clutch     BETWEEN 0 AND 1500),
+    
+      -- total 0–10,000; can be stored or derived. Let’s store and validate:
+      total INTEGER NOT NULL CHECK (total BETWEEN 0 AND 10000),
+    
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    
+      -- one row per player per match
+      UNIQUE (match_id, puuid)
+    ```
