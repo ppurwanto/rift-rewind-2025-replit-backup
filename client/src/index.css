@@ -14,17 +14,17 @@
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
 
-  --background: 220 15% 96%;
+  --background: 216 30% 8%;
 
-  --foreground: 220 20% 10%;
+  --foreground: 0 0% 95%;
 
-  --border: 220 12% 85%;
+  --border: 195 100% 50%;
 
-  --card: 0 0% 100%;
+  --card: 216 25% 10%;
 
-  --card-foreground: 220 20% 10%;
+  --card-foreground: 0 0% 95%;
 
-  --card-border: 220 12% 90%;
+  --card-border: 195 100% 40%;
 
   --sidebar: 220 15% 94%;
 
@@ -48,21 +48,21 @@
 
   --popover-border: 220 12% 88%;
 
-  --primary: 195 100% 42%;
+  --primary: 195 100% 50%;
 
-  --primary-foreground: 0 0% 100%;
+  --primary-foreground: 216 30% 8%;
 
-  --secondary: 220 10% 88%;
+  --secondary: 216 20% 15%;
 
-  --secondary-foreground: 220 20% 15%;
+  --secondary-foreground: 0 0% 95%;
 
-  --muted: 220 12% 90%;
+  --muted: 216 15% 20%;
 
-  --muted-foreground: 220 15% 40%;
+  --muted-foreground: 0 0% 60%;
 
-  --accent: 45 100% 51%;
+  --accent: 45 100% 55%;
 
-  --accent-foreground: 220 20% 10%;
+  --accent-foreground: 216 30% 8%;
 
   --destructive: 0 72% 45%;
 
@@ -132,17 +132,17 @@
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
 
-  --background: 220 25% 6%;
+  --background: 216 30% 8%;
 
-  --foreground: 220 10% 95%;
+  --foreground: 0 0% 95%;
 
-  --border: 220 15% 18%;
+  --border: 195 100% 50%;
 
-  --card: 220 20% 10%;
+  --card: 216 25% 10%;
 
-  --card-foreground: 220 10% 95%;
+  --card-foreground: 0 0% 95%;
 
-  --card-border: 220 15% 22%;
+  --card-border: 195 100% 40%;
 
   --sidebar: 220 22% 12%;
 
@@ -168,19 +168,19 @@
 
   --primary: 195 100% 50%;
 
-  --primary-foreground: 220 25% 6%;
+  --primary-foreground: 216 30% 8%;
 
-  --secondary: 220 15% 22%;
+  --secondary: 216 20% 15%;
 
-  --secondary-foreground: 220 10% 95%;
+  --secondary-foreground: 0 0% 95%;
 
-  --muted: 220 15% 20%;
+  --muted: 216 15% 20%;
 
-  --muted-foreground: 220 10% 70%;
+  --muted-foreground: 0 0% 60%;
 
   --accent: 45 100% 55%;
 
-  --accent-foreground: 220 25% 6%;
+  --accent-foreground: 216 30% 8%;
 
   --destructive: 0 72% 50%;
 
