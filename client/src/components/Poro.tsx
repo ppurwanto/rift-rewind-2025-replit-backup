@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { Heart } from "lucide-react";
 import poroImage from "@assets/generated_images/Adorable_Poro_character_33d7451a.png";
 
 export default function Poro() {
@@ -43,7 +44,7 @@ export default function Poro() {
             transition={{ duration: 1 }}
             className="absolute top-0 left-1/2 -translate-x-1/2 pointer-events-none"
           >
-            <span className="text-2xl">❤️</span>
+            <Heart className="h-8 w-8 text-red-500" fill="currentColor" />
           </motion.div>
         )}
       </motion.div>

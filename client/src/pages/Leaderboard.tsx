@@ -2,6 +2,7 @@ import Navigation from "@/components/Navigation";
 import Poro from "@/components/Poro";
 import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
+import { Crown } from "lucide-react";
 import wrappedImage from "@assets/3.2-Leaderboard Contents_1762428539286.png";
 
 export default function Leaderboard() {
@@ -89,7 +90,7 @@ export default function Leaderboard() {
                       {isFirst && (
                         <div className="absolute -top-8 left-1/2 -translate-x-1/2">
                           <div className="w-16 h-16 rounded-full bg-accent flex items-center justify-center shadow-lg shadow-accent/50">
-                            <span className="text-2xl">👑</span>
+                            <Crown className="h-8 w-8 text-accent-foreground" fill="currentColor" />
                           </div>
                         </div>
                       )}
